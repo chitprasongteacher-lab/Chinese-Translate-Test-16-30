@@ -99,6 +99,8 @@
   .warn { color: var(--red); text-align: center; }
   .score { font-size: 2.2em; font-weight: 700; text-align: center; margin: 6px 0; }
   .hidden { display: none !important; }
+  .recdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--red); margin-right: 6px; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .2; } }
   .footer { text-align: center; color: var(--brown-soft); font-size: .9em; margin-top: 18px; }
 </style>
 </head>
@@ -140,9 +142,16 @@
     <div id="info" class="info"></div>
     <div id="progress" class="progress"></div>
     <div id="thai" class="thai"></div>
-    <div class="center"><button id="recBtn" class="primary">🎙 กดแล้วพูดภาษาจีน</button></div>
+    <div class="center">
+      <button id="recBtn" class="primary">🎙 กดบันทึกเสียง</button>
+      <button id="stopBtn" class="listening hidden">⏹ หยุดบันทึก</button>
+    </div>
     <div id="status" class="status"></div>
     <div id="heard" class="heard"></div>
+    <div class="center">
+      <button id="checkBtn" class="honey hidden">✅ ตรวจคำตอบ</button>
+      <button id="redoBtn" class="hidden">🔄 บันทึกใหม่</button>
+    </div>
     <div id="result"></div>
     <div class="center"><button id="nextBtn" class="honey hidden">ถัดไป ➜</button></div>
   </div>
@@ -285,89 +294,126 @@ function showQuestion() {
   $("info").textContent = session.name + " · " + session.classroom + " · ประโยคที่ " + (session.index + 1) + "/" + QUESTIONS_PER_TEST;
   renderProgress();
   $("thai").textContent = q.th;
-  $("status").textContent = "";
-  $("heard").textContent = "";
   $("result").innerHTML = "";
-  const rec = $("recBtn");
-  rec.disabled = false;
-  rec.classList.remove("listening");
-  rec.textContent = "🎙 กดแล้วพูดภาษาจีน";
-  show("recBtn", true);
+  resetRecording();
   show("nextBtn", false);
 }
 
 const ERROR_TEXT = {
-  "no-speech": "ยังไม่ได้ยินเสียงเลย กดปุ่มแล้วพูดใหม่ได้นะ",
-  "audio-capture": "ไม่พบไมโครโฟน ตรวจสอบไมค์แล้วกดใหม่อีกครั้ง",
+  "no-speech": "ยังไม่ได้ยินเสียงเลย กดบันทึกแล้วพูดใหม่ได้นะ",
+  "audio-capture": "ไม่พบไมโครโฟน ตรวจสอบไมค์แล้วลองใหม่",
   "not-allowed": "ยังไม่ได้อนุญาตให้ใช้ไมโครโฟน กดอนุญาตแล้วลองใหม่",
-  "service-not-allowed": "ยังไม่ได้อนุญาตให้ใช้ไมโครโฟน กดอนุญาตแล้วลองใหม่",
-  "network": "อินเทอร์เน็ตมีปัญหา ลองใหม่อีกครั้ง",
-  "aborted": "หยุดฟังแล้ว กดปุ่มแล้วพูดใหม่ได้นะ"
+  "service-not-allowed": "เบราว์เซอร์นี้ไม่อนุญาตให้ฟังเสียง ลองเปิดด้วย Google Chrome",
+  "network": "อินเทอร์เน็ตมีปัญหา ลองใหม่อีกครั้ง"
 };
+const FATAL = ["audio-capture", "not-allowed", "service-not-allowed", "network"];
 
-$("recBtn").onclick = () => {
-  const rec = $("recBtn");
+let recording = false;   // นักเรียนยังกดบันทึกอยู่หรือไม่
+let committed = "";      // ข้อความที่ฟังได้จากรอบก่อนๆ
+let sessionText = "";    // ข้อความที่ฟังได้ในรอบปัจจุบัน
+let lastError = null;
 
-  // ถ้ากำลังฟังอยู่ กดอีกครั้ง = พูดจบแล้ว
-  if (recognition) { recognition.stop(); return; }
+function heardText() { return (committed + sessionText).trim(); }
 
+function resetRecording() {
+  recording = false;
+  committed = "";
+  sessionText = "";
+  lastError = null;
+  $("status").textContent = "";
+  $("heard").textContent = "";
+  show("recBtn", true);
+  show("stopBtn", false);
+  show("checkBtn", false);
+  show("redoBtn", false);
+}
+
+function startListening() {
   const r = new SR();
   recognition = r;
   r.lang = "zh-CN";
+  r.continuous = true;
   r.interimResults = true;
-  r.continuous = false;
-  r.maxAlternatives = 5;
+  r.maxAlternatives = 1;
+  sessionText = "";
 
-  let alts = [];
-  let errorCode = null;
-
-  r.onstart = () => {
-    rec.classList.add("listening");
-    rec.textContent = "⏹ พูดจบแล้ว กดตรงนี้";
-    $("status").textContent = "กำลังฟัง... พูดได้เลย";
-    $("heard").textContent = "";
-  };
   r.onresult = (e) => {
-    const res = e.results[e.results.length - 1];
-    alts = [...res].map(x => x.transcript).filter(t => norm(t));
-    if (alts.length) $("heard").textContent = "ได้ยินว่า: " + alts[0];
+    let t = "";
+    for (let k = 0; k < e.results.length; k++) t += e.results[k][0].transcript;
+    sessionText = t;
+    $("heard").textContent = heardText() ? "ได้ยินว่า: " + heardText() : "";
   };
-  r.onerror = (e) => { errorCode = e.error; };
+  r.onerror = (e) => { lastError = e.error; };
   r.onend = () => {
+    committed += sessionText;
+    sessionText = "";
     recognition = null;
-    rec.classList.remove("listening");
-    if (alts.length) {
-      judge(alts);
-    } else {
-      // ยังไม่ได้ยินเสียง ไม่นับคะแนน ให้กดพูดใหม่
-      rec.textContent = "🎙 กดแล้วพูดภาษาจีน";
-      $("status").textContent = ERROR_TEXT[errorCode] || ERROR_TEXT["no-speech"];
+    // เบราว์เซอร์บางตัวหยุดฟังเองเมื่อเงียบ ถ้านักเรียนยังไม่กดหยุด ให้ฟังต่อ
+    if (recording && !FATAL.includes(lastError)) {
+      lastError = null;
+      try { startListening(); return; } catch (err) { /* ไปจบการบันทึก */ }
     }
+    finishRecording();
   };
+  r.start();
+}
 
-  try { r.start(); } catch (err) { recognition = null; }
+$("recBtn").onclick = () => {
+  resetRecording();
+  recording = true;
+  show("recBtn", false);
+  show("stopBtn", true);
+  $("status").innerHTML = '<span class="recdot"></span>กำลังบันทึก... พูดได้เลย แล้วกด "หยุดบันทึก"';
+  try { startListening(); }
+  catch (err) { recording = false; finishRecording(); }
 };
 
-function judge(alts) {
+$("stopBtn").onclick = () => {
+  recording = false;
+  show("stopBtn", false);
+  $("status").textContent = "กำลังประมวลผลเสียง...";
+  if (recognition) recognition.stop();
+  else finishRecording();
+};
+
+function finishRecording() {
+  recording = false;
+  show("stopBtn", false);
+  const text = heardText();
+  if (!text) {
+    $("status").textContent = ERROR_TEXT[lastError] || ERROR_TEXT["no-speech"];
+    $("heard").textContent = "";
+    show("recBtn", true);
+    return;
+  }
+  $("status").textContent = "ฟังเสร็จแล้ว ถ้าพร้อมกด \"ตรวจคำตอบ\" หรือกด \"บันทึกใหม่\"";
+  $("heard").textContent = "ได้ยินว่า: " + text;
+  show("checkBtn", true);
+  show("redoBtn", true);
+}
+
+$("redoBtn").onclick = () => resetRecording();
+
+$("checkBtn").onclick = () => {
   const q = session.items[session.index];
-  const best = Math.max(...alts.map(t => similarity(t, q.zh)));
-  const pass = best >= THRESHOLD;
+  const text = heardText();
+  const pass = similarity(text, q.zh) >= THRESHOLD;
   if (pass) session.score++;
-  session.details.push({ th: q.th, heard: alts[0], pass });
+  session.details.push({ th: q.th, heard: text, pass });
 
   $("status").textContent = "";
-  $("heard").textContent = "ได้ยินว่า: " + alts[0];
+  show("checkBtn", false);
+  show("redoBtn", false);
   $("result").innerHTML = "";
   const msg = document.createElement("div");
   msg.className = pass ? "pass" : "fail";
   msg.textContent = pass ? "เก่งมาก! ถูกต้อง +1 คะแนน 🍯" : "ยังไม่ถูกนะ (0 คะแนน)";
   $("result").appendChild(msg);
 
-  show("recBtn", false);
   const isLast = session.index === QUESTIONS_PER_TEST - 1;
   $("nextBtn").textContent = isLast ? "ดูผลสอบ 🎉" : "ถัดไป ➜";
   show("nextBtn", true);
-}
+};
 
 $("nextBtn").onclick = () => {
   session.index++;
