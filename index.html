@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สอบพูดภาษาจีน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FFF8E6;
+    --paper: #FFFDF6;
+    --brown: #6B4A2F;
+    --brown-soft: #A07A58;
+    --green: #A9C39B;
+    --green-dark: #7E9E70;
+    --red: #D9534F;
+    --honey: #F6C66B;
+    --pink: #F7C6C2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--brown);
+    font-family: "Mali", "Tahoma", sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 24px 18px 40px; }
+
+  .doodles { display: flex; justify-content: center; gap: 18px; margin: 4px 0 6px; }
+  .doodles svg { width: 64px; height: 64px; }
+
+  h1 { text-align: center; font-size: 1.6em; margin: 6px 0 2px; font-weight: 700; }
+  .sub { text-align: center; color: var(--brown-soft); margin: 0 0 14px; }
+
+  .card {
+    background: var(--paper);
+    border: 2.5px solid var(--brown);
+    border-radius: 22px 18px 24px 16px / 18px 24px 16px 22px;
+    padding: 20px 18px;
+    margin: 14px 0;
+    box-shadow: 4px 5px 0 rgba(107, 74, 47, .15);
+  }
+  label { display: block; margin: 12px 0 6px; font-weight: 600; }
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 1em;
+    color: var(--brown);
+    background: #fff;
+    border: 2px dashed var(--brown-soft);
+    border-radius: 14px;
+    outline: none;
+  }
+  input:focus { border-style: solid; border-color: var(--green-dark); }
+
+  button {
+    font-family: inherit;
+    font-size: 1.05em;
+    font-weight: 600;
+    padding: 10px 20px;
+    margin: 8px 6px 4px 0;
+    cursor: pointer;
+    color: var(--brown);
+    background: #fff;
+    border: 2.5px solid var(--brown);
+    border-radius: 18px 14px 20px 12px / 14px 20px 12px 18px;
+    box-shadow: 3px 3px 0 rgba(107, 74, 47, .2);
+    transition: transform .08s;
+  }
+  button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgba(107, 74, 47, .2); }
+  button.primary { background: var(--green); }
+  button.honey { background: var(--honey); }
+  button.listening { background: var(--pink); }
+  button:disabled { opacity: .5; cursor: default; }
+
+  .center { text-align: center; }
+  .progress { display: flex; justify-content: center; gap: 8px; margin: 2px 0 10px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--brown); background: #fff; }
+  .dot.done { background: var(--honey); }
+  .dot.now { background: var(--green); }
+  .info { text-align: center; color: var(--brown-soft); font-size: .95em; }
+
+  .thai {
+    font-size: 1.35em;
+    font-weight: 600;
+    text-align: center;
+    background: #FFF3D6;
+    border-radius: 16px;
+    padding: 14px 12px;
+    margin: 10px 0 14px;
+  }
+  .status { min-height: 1.6em; color: var(--brown-soft); text-align: center; }
+  .heard { text-align: center; font-size: 1.05em; margin-top: 4px; }
+  .pass { color: var(--green-dark); font-weight: 700; font-size: 1.2em; text-align: center; }
+  .fail { color: var(--red); font-weight: 700; font-size: 1.2em; text-align: center; }
+  .warn { color: var(--red); text-align: center; }
+  .score { font-size: 2.2em; font-weight: 700; text-align: center; margin: 6px 0; }
+  .hidden { display: none !important; }
+  .footer { text-align: center; color: var(--brown-soft); font-size: .9em; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ภาพตกแต่ง -->
+  <div class="doodles" aria-hidden="true">
+    <!-- ขนมปัง -->
+    <svg viewBox="0 0 64 64"><path d="M10 30c0-10 9-16 22-16s22 6 22 16c0 3-2 4-4 4v18H14V34c-2 0-4-1-4-4z" fill="#F6C66B" stroke="#6B4A2F" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 34v14h32V34" fill="#FCE4A8"/><circle cx="26" cy="38" r="2" fill="#6B4A2F"/><circle cx="38" cy="38" r="2" fill="#6B4A2F"/><path d="M28 43q4 3 8 0" stroke="#6B4A2F" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <!-- แก้วชา -->
+    <svg viewBox="0 0 64 64"><path d="M26 6q-4 5 0 9t0 9" stroke="#E8D3B0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 8q-4 5 0 9" stroke="#E8D3B0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12 26h34v16c0 8-6 14-14 14h-6c-8 0-14-6-14-14z" fill="#A9C39B" stroke="#6B4A2F" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="29" cy="26" rx="17" ry="4" fill="#BFE0F0" stroke="#6B4A2F" stroke-width="2.5"/><path d="M46 31h4a6 6 0 0 1 0 12h-4" fill="none" stroke="#6B4A2F" stroke-width="2.5"/><circle cx="23" cy="37" r="2.2" fill="#6B4A2F"/><circle cx="35" cy="37" r="2.2" fill="#6B4A2F"/><ellipse cx="18" cy="42" rx="2.5" ry="1.5" fill="#F7C6C2"/><ellipse cx="40" cy="42" rx="2.5" ry="1.5" fill="#F7C6C2"/><path d="M25 43q4 3 8 0" stroke="#6B4A2F" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <!-- หมี -->
+    <svg viewBox="0 0 64 64"><circle cx="17" cy="18" r="8" fill="#8B5E3C" stroke="#6B4A2F" stroke-width="2.5"/><circle cx="47" cy="18" r="8" fill="#8B5E3C" stroke="#6B4A2F" stroke-width="2.5"/><circle cx="32" cy="36" r="20" fill="#A0704A" stroke="#6B4A2F" stroke-width="2.5"/><ellipse cx="32" cy="42" rx="9" ry="7" fill="#E9C9A3"/><circle cx="25" cy="32" r="2.2" fill="#3B2A1C"/><circle cx="39" cy="32" r="2.2" fill="#3B2A1C"/><ellipse cx="32" cy="39" rx="3" ry="2.2" fill="#3B2A1C"/><ellipse cx="19" cy="40" rx="3" ry="1.8" fill="#F7C6C2"/><ellipse cx="45" cy="40" rx="3" ry="1.8" fill="#F7C6C2"/></svg>
+    <!-- โถน้ำผึ้ง -->
+    <svg viewBox="0 0 64 64"><rect x="16" y="8" width="32" height="10" rx="4" fill="#C9A27C" stroke="#6B4A2F" stroke-width="2.5"/><path d="M14 20h36v28c0 5-4 9-9 9H23c-5 0-9-4-9-9z" fill="#fff" stroke="#6B4A2F" stroke-width="2.5"/><path d="M17 32h30v16c0 4-3 6-6 6H23c-3 0-6-2-6-6z" fill="#F6C66B"/><circle cx="27" cy="41" r="2" fill="#6B4A2F"/><circle cx="37" cy="41" r="2" fill="#6B4A2F"/><path d="M29 46q3 2 6 0" stroke="#6B4A2F" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  </div>
+
+  <h1>สอบพูดภาษาจีน 🎙</h1>
+  <p class="sub">อ่านประโยคไทย แล้วพูดเป็นภาษาจีนนะ</p>
+
+  <!-- หน้าเริ่มสอบ -->
+  <div id="startScreen" class="card">
+    <label for="name">ชื่อ-นามสกุล</label>
+    <input id="name" type="text" placeholder="เช่น สมชาย ใจดี">
+
+    <label for="classroom">ชั้น</label>
+    <input id="classroom" type="text" placeholder="เช่น ม.6/1">
+
+    <label>เลือกบทเรียน</label>
+    <div id="lessonButtons"></div>
+
+    <p id="startWarn" class="warn hidden"></p>
+    <div class="center"><button id="startBtn" class="primary">🍞 สุ่มประโยคแล้วเริ่มสอบ</button></div>
+  </div>
+
+  <!-- หน้าทำข้อสอบ -->
+  <div id="testScreen" class="card hidden">
+    <div id="info" class="info"></div>
+    <div id="progress" class="progress"></div>
+    <div id="thai" class="thai"></div>
+    <div class="center"><button id="recBtn" class="primary">🎙 กดแล้วพูดภาษาจีน</button></div>
+    <div id="status" class="status"></div>
+    <div id="heard" class="heard"></div>
+    <div id="result"></div>
+    <div class="center"><button id="nextBtn" class="honey hidden">ถัดไป ➜</button></div>
+  </div>
+
+  <!-- หน้าสรุปผล -->
+  <div id="resultScreen" class="card hidden">
+    <p class="center">ชื่อ: <b id="rName"></b> &nbsp; ชั้น: <b id="rClass"></b></p>
+    <p class="center" id="rLesson"></p>
+    <div class="score" id="rScore"></div>
+    <p class="center" id="rCheer"></p>
+    <div class="center">
+      <button id="copyBtn" class="honey">📋 คัดลอกผลส่งครู</button>
+      <button id="againBtn">🔄 สอบอีกครั้ง</button>
+    </div>
+    <p id="copyMsg" class="status"></p>
+  </div>
+
+  <p class="footer">ใช้ Google Chrome หรือ Microsoft Edge และอนุญาตให้ใช้ไมโครโฟน</p>
+</div>
+
+<script>
+// ประโยคของแต่ละบท (ตอนนี้มีบทที่ 24 เท่านั้น)
+const LESSONS = {
+  24: {
+    title: "บทที่ 24 她出去了",
+    items: [
+      { th: "เธอออกไปแล้ว", zh: "她出去了。" },
+      { th: "คงจะกลับมาในเดี๋ยวเดียว", zh: "可能一会儿就回来。" },
+      { th: "เธอไปที่ไหนแล้ว", zh: "她到哪儿去了？" },
+      { th: "ไปร้านหนังสือแล้ว", zh: "到书店去了。" },
+      { th: "เข้ามารอเธอข้างในเถอะ", zh: "你进来等她吧。" },
+      { th: "คุณกำลังเรียนอยู่ใช่ไหม ไม่รบกวนคุณใช่ไหม", zh: "你正在学习吧？不妨碍你吗？" },
+      { th: "ขอโทษจริงๆ ที่ให้คุณรอนาน", zh: "真抱歉，让你久等了。" },
+      { th: "ไม่เป็นไร นี่คือหนังสือที่คุณให้ฉันช่วยซื้อ", zh: "没什么。这是你叫我帮你买的书。" },
+      { th: "ยังต้องรบกวนคุณเอามาให้ถึงที่ ขอโทษจริงๆ", zh: "还麻烦你给我送来，真不好意思。" },
+      { th: "คุณเกรงใจเกินไปแล้ว", zh: "你太客气了。" },
+      { th: "ดูสิ ฉันซื้อหนังสือกลับมาอีกหลายเล่ม", zh: "你看，我又买回来一些书。" },
+      { th: "เยอะขนาดนี้ คุณตั้งใจจะส่งกลับประเทศทั้งหมดใช่ไหม", zh: "这么多，你都准备寄回国去，是吗？" },
+      { th: "ใช่แล้ว ฉันตั้งใจจะส่งกลับไปพรุ่งนี้เลย", zh: "是啊，我打算明天就寄回去。" },
+      { th: "หนักเหมือนกันนะ ต้องให้ฉันช่วยไหม", zh: "挺重的吧？要我帮忙吗？" },
+      { th: "ไม่ต้องแล้ว", zh: "不用了。" },
+      { th: "ขอโทษ รบกวนพวกคุณสักครู่", zh: "对不起，打扰你们一下儿。" },
+      { th: "อย่าเกรงใจเลย พูดมาเลย", zh: "别客气，你说吧。" },
+      { th: "ตอนนี้ฉันต้องขึ้นไปชั้นบน ถ้าทานากะมา ก็ให้เขารอฉันสักครู่", zh: "我现在得上楼去，要是田中来了，你就让他等我一下儿。" },
+      { th: "ไม่เป็นไร รีบเข้ามาข้างในเถอะ", zh: "没关系，快进屋来吧。" },
+      { th: "งั้นก็รบกวนคุณแล้วนะ", zh: "那打扰你了。" },
+      { th: "บอกเขาว่าฉันจะลงมาทันที ขอบคุณมาก", zh: "告诉他我马上就下来。多谢了。" }
+    ]
+  }
+};
+const QUESTIONS_PER_TEST = 3;
+const THRESHOLD = 0.8;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle("hidden", !on);
+
+let selectedLesson = null;
+let session = null;
+let recognition = null;
+
+// ปุ่มเลือกบท
+Object.entries(LESSONS).forEach(([id, l]) => {
+  const b = document.createElement("button");
+  b.textContent = l.title;
+  b.onclick = () => {
+    selectedLesson = id;
+    [...$("lessonButtons").children].forEach(x => x.classList.remove("primary"));
+    b.classList.add("primary");
+  };
+  $("lessonButtons").appendChild(b);
+});
+
+function norm(s) { return s.replace(/[\s\p{P}\p{S}]/gu, "").toLowerCase(); }
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+function similarity(said, target) {
+  const A = [...norm(said)], B = [...norm(target)];
+  return 1 - lev(A, B) / (Math.max(A.length, B.length) || 1);
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const k = Math.floor(Math.random() * (i + 1));
+    [a[i], a[k]] = [a[k], a[i]];
+  }
+  return a;
+}
+
+$("startBtn").onclick = () => {
+  const name = $("name").value.trim();
+  const classroom = $("classroom").value.trim();
+  const missing = [];
+  if (!name) missing.push("ชื่อ");
+  if (!classroom) missing.push("ชั้น");
+  if (!selectedLesson) missing.push("บทเรียน");
+  if (missing.length) {
+    $("startWarn").textContent = "กรุณากรอก/เลือก " + missing.join(", ") + " ก่อนนะ";
+    show("startWarn", true);
+    return;
+  }
+  if (!SR) {
+    $("startWarn").textContent = "เบราว์เซอร์นี้ฟังเสียงไม่ได้ ให้เปิดด้วย Google Chrome หรือ Microsoft Edge";
+    show("startWarn", true);
+    return;
+  }
+  show("startWarn", false);
+  session = {
+    name, classroom, lessonId: selectedLesson,
+    items: shuffle(LESSONS[selectedLesson].items).slice(0, QUESTIONS_PER_TEST),
+    index: 0, score: 0, details: []
+  };
+  show("startScreen", false);
+  show("resultScreen", false);
+  show("testScreen", true);
+  showQuestion();
+};
+
+function renderProgress() {
+  $("progress").innerHTML = "";
+  for (let i = 0; i < QUESTIONS_PER_TEST; i++) {
+    const d = document.createElement("span");
+    d.className = "dot" + (i < session.index ? " done" : i === session.index ? " now" : "");
+    $("progress").appendChild(d);
+  }
+}
+
+function showQuestion() {
+  const q = session.items[session.index];
+  $("info").textContent = session.name + " · " + session.classroom + " · ประโยคที่ " + (session.index + 1) + "/" + QUESTIONS_PER_TEST;
+  renderProgress();
+  $("thai").textContent = q.th;
+  $("status").textContent = "";
+  $("heard").textContent = "";
+  $("result").innerHTML = "";
+  const rec = $("recBtn");
+  rec.disabled = false;
+  rec.classList.remove("listening");
+  rec.textContent = "🎙 กดแล้วพูดภาษาจีน";
+  show("recBtn", true);
+  show("nextBtn", false);
+}
+
+const ERROR_TEXT = {
+  "no-speech": "ยังไม่ได้ยินเสียงเลย กดปุ่มแล้วพูดใหม่ได้นะ",
+  "audio-capture": "ไม่พบไมโครโฟน ตรวจสอบไมค์แล้วกดใหม่อีกครั้ง",
+  "not-allowed": "ยังไม่ได้อนุญาตให้ใช้ไมโครโฟน กดอนุญาตแล้วลองใหม่",
+  "service-not-allowed": "ยังไม่ได้อนุญาตให้ใช้ไมโครโฟน กดอนุญาตแล้วลองใหม่",
+  "network": "อินเทอร์เน็ตมีปัญหา ลองใหม่อีกครั้ง",
+  "aborted": "หยุดฟังแล้ว กดปุ่มแล้วพูดใหม่ได้นะ"
+};
+
+$("recBtn").onclick = () => {
+  const rec = $("recBtn");
+
+  // ถ้ากำลังฟังอยู่ กดอีกครั้ง = พูดจบแล้ว
+  if (recognition) { recognition.stop(); return; }
+
+  const r = new SR();
+  recognition = r;
+  r.lang = "zh-CN";
+  r.interimResults = true;
+  r.continuous = false;
+  r.maxAlternatives = 5;
+
+  let alts = [];
+  let errorCode = null;
+
+  r.onstart = () => {
+    rec.classList.add("listening");
+    rec.textContent = "⏹ พูดจบแล้ว กดตรงนี้";
+    $("status").textContent = "กำลังฟัง... พูดได้เลย";
+    $("heard").textContent = "";
+  };
+  r.onresult = (e) => {
+    const res = e.results[e.results.length - 1];
+    alts = [...res].map(x => x.transcript).filter(t => norm(t));
+    if (alts.length) $("heard").textContent = "ได้ยินว่า: " + alts[0];
+  };
+  r.onerror = (e) => { errorCode = e.error; };
+  r.onend = () => {
+    recognition = null;
+    rec.classList.remove("listening");
+    if (alts.length) {
+      judge(alts);
+    } else {
+      // ยังไม่ได้ยินเสียง ไม่นับคะแนน ให้กดพูดใหม่
+      rec.textContent = "🎙 กดแล้วพูดภาษาจีน";
+      $("status").textContent = ERROR_TEXT[errorCode] || ERROR_TEXT["no-speech"];
+    }
+  };
+
+  try { r.start(); } catch (err) { recognition = null; }
+};
+
+function judge(alts) {
+  const q = session.items[session.index];
+  const best = Math.max(...alts.map(t => similarity(t, q.zh)));
+  const pass = best >= THRESHOLD;
+  if (pass) session.score++;
+  session.details.push({ th: q.th, heard: alts[0], pass });
+
+  $("status").textContent = "";
+  $("heard").textContent = "ได้ยินว่า: " + alts[0];
+  $("result").innerHTML = "";
+  const msg = document.createElement("div");
+  msg.className = pass ? "pass" : "fail";
+  msg.textContent = pass ? "เก่งมาก! ถูกต้อง +1 คะแนน 🍯" : "ยังไม่ถูกนะ (0 คะแนน)";
+  $("result").appendChild(msg);
+
+  show("recBtn", false);
+  const isLast = session.index === QUESTIONS_PER_TEST - 1;
+  $("nextBtn").textContent = isLast ? "ดูผลสอบ 🎉" : "ถัดไป ➜";
+  show("nextBtn", true);
+}
+
+$("nextBtn").onclick = () => {
+  session.index++;
+  if (session.index < QUESTIONS_PER_TEST) showQuestion();
+  else showResult();
+};
+
+function showResult() {
+  show("testScreen", false);
+  show("resultScreen", true);
+  $("rName").textContent = session.name;
+  $("rClass").textContent = session.classroom;
+  $("rLesson").textContent = LESSONS[session.lessonId].title;
+  $("rScore").textContent = session.score + " / " + QUESTIONS_PER_TEST;
+  const cheers = ["ไม่เป็นไรนะ ลองฝึกใหม่อีกครั้ง 🧸", "สู้ๆ นะ ใกล้แล้ว 🍞", "เก่งมาก เกือบเต็มแล้ว ☕", "สุดยอด! เต็มเลย 🍯"];
+  $("rCheer").textContent = cheers[session.score] || "";
+  $("copyMsg").textContent = "";
+}
+
+$("copyBtn").onclick = () => {
+  const d = new Date().toLocaleString("th-TH", { timeZone: "Asia/Bangkok" });
+  const lines = [
+    "ชื่อ: " + session.name,
+    "ชั้น: " + session.classroom,
+    LESSONS[session.lessonId].title,
+    "คะแนน: " + session.score + " / " + QUESTIONS_PER_TEST,
+    "เวลา: " + d
+  ];
+  session.details.forEach((x, i) =>
+    lines.push((i + 1) + ". " + x.th + " | ได้ยิน: " + x.heard + " | " + (x.pass ? "ถูก" : "ผิด")));
+  navigator.clipboard.writeText(lines.join("\n")).then(
+    () => $("copyMsg").textContent = "คัดลอกแล้ว วางส่งให้ครูได้เลย",
+    () => $("copyMsg").textContent = "คัดลอกไม่ได้ ให้แคปหน้าจอแทนนะ"
+  );
+};
+
+$("againBtn").onclick = () => {
+  show("resultScreen", false);
+  show("startScreen", true);
+};
+</script>
+</body>
+</html>
